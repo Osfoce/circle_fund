@@ -1,6 +1,6 @@
 
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowUpRight, Wallet, ArrowUp } from 'lucide-react'
+import { ArrowUpRight, ArrowUp } from 'lucide-react'
 import circlefundlogo from '../../assets/images/circle.png'
 
 const links = [
@@ -125,3 +125,4 @@ function Footer() {
 }
 
 export default Footer
+

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import {
   Users,
@@ -86,6 +87,7 @@ function CirclesPage() {
   return (
     <DashboardLayout>
       <div className="space-y-8">
+
         {/* Page header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -98,13 +100,13 @@ function CirclesPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+          <Link
+            to="/dashboard/circles/create"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1763C6] px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
           >
             <Plus size={19} />
             Create Circle
-          </button>
+          </Link>
         </div>
 
         {/* Statistics */}
@@ -139,6 +141,7 @@ function CirclesPage() {
                 key={item}
                 type="button"
                 onClick={() => setFilter(item)}
+                aria-pressed={filter === item}
                 className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
                   filter === item
                     ? 'bg-blue-600 text-white'
@@ -164,7 +167,7 @@ function CirclesPage() {
           </div>
         </div>
 
-        {/* Circle cards */}
+        {/* Clickable circle cards */}
         <div className="grid gap-5 lg:grid-cols-2 2xl:grid-cols-3">
           {filteredCircles.map((circle, index) => {
             const progress = Math.min(
@@ -176,88 +179,111 @@ function CirclesPage() {
               <motion.article
                 key={circle.id}
                 initial={
-                  reduceMotion ? false : { opacity: 0, y: 12 }
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, y: 12 }
                 }
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: index * 0.08 }}
-                className="rounded-[24px] border border-[#DFE8F5] bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+                transition={{
+                  duration: 0.35,
+                  delay: index * 0.08,
+                }}
+                className="group overflow-hidden rounded-[24px] border border-[#DFE8F5] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-100"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex size-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
-                    <Users size={24} />
-                  </div>
+                <Link
+                  to={`/dashboard/circles/${circle.id}`}
+                  className="block h-full cursor-pointer rounded-[24px] p-6 focus-visible:outline-2 focus-visible:outline-blue-600"
+                >
 
-                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                    {circle.status}
-                  </span>
-                </div>
-
-                <h2 className="mt-5 text-xl font-bold text-[#142B4A]">
-                  {circle.name}
-                </h2>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  {circle.description}
-                </p>
-
-                <div className="mt-6">
+                  {/* Circle header */}
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-slate-500">
-                      Funding progress
-                    </span>
+                    <div className="flex size-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
+                      <Users size={24} />
+                    </div>
 
-                    <span className="font-bold text-blue-600">
-                      {Math.round(progress)}%
+                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                      {circle.status}
+                    </span>
+                  </div>
+
+                  {/* Circle information */}
+                  <h2 className="mt-5 text-xl font-bold text-[#142B4A] transition-colors group-hover:text-blue-600">
+                    {circle.name}
+                  </h2>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    {circle.description}
+                  </p>
+
+                  {/* Funding progress */}
+                  <div className="mt-6">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-slate-500">
+                        Funding progress
+                      </span>
+
+                      <span className="font-bold text-blue-600">
+                        {Math.round(progress)}%
+                      </span>
+                    </div>
+
+                    <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-blue-100">
+                      <motion.div
+                        initial={false}
+                        animate={{ width: `${progress}%` }}
+                        transition={{
+                          duration: reduceMotion ? 0 : 0.6,
+                        }}
+                        className="h-full rounded-full bg-blue-600"
+                      />
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm">
+                      <span className="font-semibold text-[#142B4A]">
+                        ${circle.raised.toLocaleString()} raised
+                      </span>
+
+                      <span className="text-slate-500">
+                        ${circle.goal.toLocaleString()} goal
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Card footer */}
+                  <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
+                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                      <Users size={17} />
+                      {circle.members} members
+                    </div>
+
+                    <span className="flex items-center gap-1 text-sm font-semibold text-blue-600">
+                      View Circle
+                      <ArrowUpRight
+                        size={16}
+                        className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                      />
                     </span>
                   </div>
 
-                  <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-blue-100">
-                    <motion.div
-                      initial={false}
-                      animate={{ width: `${progress}%` }}
-                      transition={{ duration: reduceMotion ? 0 : 0.6 }}
-                      className="h-full rounded-full bg-blue-600"
-                    />
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm">
-                    <span className="font-semibold text-[#142B4A]">
-                      ${circle.raised.toLocaleString()} raised
-                    </span>
-
-                    <span className="text-slate-500">
-                      ${circle.goal.toLocaleString()} goal
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
-                  <div className="flex items-center gap-2 text-sm text-slate-500">
-                    <Users size={17} />
-                    {circle.members} members
-                  </div>
-
-                  <span className="flex items-center gap-1 text-sm font-semibold text-blue-600">
-                    View Circle
-                    <ArrowUpRight size={16} />
-                  </span>
-                </div>
+                </Link>
               </motion.article>
             )
           })}
         </div>
 
+        {/* Empty state */}
         {filteredCircles.length === 0 && (
           <div className="rounded-2xl border border-blue-100 bg-white p-10 text-center">
             <p className="font-semibold text-[#142B4A]">
               No circles found
             </p>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-slate-500">
               Try another search or filter.
             </p>
           </div>
         )}
+
       </div>
     </DashboardLayout>
   )
