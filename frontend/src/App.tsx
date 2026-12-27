@@ -9,6 +9,7 @@ import CreateCirclePage from './pages/CreateCirclePage'
 import ActivityPage from './pages/ActivityPage'
 import SettingsPage from './pages/SettingsPage'
 import GoalsPage from './pages/GoalsPage'
+import DocsPage from './pages/DocsPage'
 
 function App() {
   return (
@@ -65,6 +66,12 @@ function App() {
 <Route
   path="/dashboard/goals"
   element={<GoalsPage />}
+/>
+
+
+<Route 
+path="/docs" 
+element={<DocsPage />} 
 />
 
     </Routes>

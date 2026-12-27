@@ -2,38 +2,77 @@ import { Link, NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
+  UserPlus,
+  PlusCircle,
   ArrowLeftRight,
   Activity,
   Settings,
   ArrowLeft,
+  Target,
 } from 'lucide-react'
-import circlefundlogo from '../../assets/images/circle.png'
+
+import circlefundlogo from '../../assets/circle.png'
 
 const navigation = [
-  { label: 'Overview', icon: LayoutDashboard, path: '/dashboard' },
-  { label: 'My Circles', icon: Users, path: '/dashboard/circles' },
-  { label: 'Contributions', icon: ArrowLeftRight, path: '/dashboard/contributions' },
-  { label: 'Activity', icon: Activity, path: '/dashboard/activity' },
-  { label: 'Settings', icon: Settings, path: '/dashboard/settings' },
+  {
+    label: 'Overview',
+    icon: LayoutDashboard,
+    path: '/dashboard',
+  },
+  {
+    label: 'My Circles',
+    icon: Users,
+    path: '/dashboard/circles',
+  },
+  {
+    label: 'Create Circle',
+    icon: PlusCircle,
+    path: '/dashboard/circles/create',
+  },
+  {
+    label: 'Invite Members',
+    icon: UserPlus,
+    path: '/dashboard/invite',
+  },
+  {
+    label: 'Reach Goal',
+    icon: Target,
+    path: '/dashboard/goals',
+  },
+  {
+    label: 'Contributions',
+    icon: ArrowLeftRight,
+    path: '/dashboard/contributions',
+  },
+  {
+    label: 'Activity',
+    icon: Activity,
+    path: '/dashboard/activity',
+  },
+  {
+    label: 'Settings',
+    icon: Settings,
+    path: '/dashboard/settings',
+  },
 ]
 
 function Sidebar() {
   return (
-    <aside className="flex h-full w-64 flex-col border-r border-slate-200 bg-white">
+    <aside className="flex h-full w-64 flex-col border-r border-blue-100 bg-white">
 
       {/* Brand */}
       <Link
         to="/"
-        className="flex items-center gap-2 border-b border-slate-100 px-6 py-5"
+        className="flex items-center gap-2 border-b border-blue-100 px-6 py-5"
       >
         <img
           src={circlefundlogo}
-          alt=""
+          alt="Circle Funding logo"
           className="size-14 object-contain"
         />
 
         <span className="flex flex-col text-xl font-extrabold leading-[0.95] tracking-tight">
-          <span className="text-black">Circle</span>
+          <span className="text-blue-900">Circle</span>
           <span className="text-blue-600">Funding</span>
         </span>
       </Link>
@@ -49,7 +88,7 @@ function Sidebar() {
             <NavLink
               key={label}
               to={path}
-              end={path === '/dashboard'}
+              end
               className={({ isActive }) => `
                 flex items-center gap-3 rounded-xl px-4 py-3
                 text-sm font-semibold transition-all duration-200
@@ -67,8 +106,8 @@ function Sidebar() {
         </nav>
       </div>
 
-      {/* Back to Landing */}
-      <div className="border-t border-slate-200 p-4">
+      {/* Back to Home */}
+      <div className="border-t border-blue-100 p-4">
         <Link
           to="/"
           className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-600"

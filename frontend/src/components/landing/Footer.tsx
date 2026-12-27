@@ -1,7 +1,7 @@
 
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, ArrowUp } from 'lucide-react'
-import circlefundlogo from '../../assets/images/circle.png'
+import circlefundlogo from '../../assets/circle.png'
 
 const links = [
   { label: 'Home', href: '#home' },
