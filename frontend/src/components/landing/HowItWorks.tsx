@@ -13,9 +13,9 @@ import {
   Target,
 } from 'lucide-react'
 
-import createCircleImage from '../../assets/images/circlefund-create-circle.png'
-import inviteCommunityImage from '../../assets/images/circlefund-invite-community.png'
-import goalReachedImage from '../../assets/images/circlefund-goal-reached.png'
+import createCircleImage from '../../assets/circlefund-create-circle.png'
+import inviteCommunityImage from '../../assets/circlefund-invite-community.png'
+import goalReachedImage from '../../assets/circlefund-goal-reached.png'
 
 const steps = [
   {
