@@ -1,8 +1,14 @@
 import { Routes, Route } from 'react-router-dom'
-import LandingPage from './src/pages/LandingPage'
-import DashboardPage from './src/pages/DashboardPage'
-import CirclesPage from './src/pages/CirclesPage'
-import ContributionsPage from './src/pages/ContributionsPage'
+import LandingPage from './pages/LandingPage'
+import DashboardPage from './pages/DashboardPage'
+import CirclesPage from './pages/CirclesPage'
+import ContributionsPage from './pages/ContributionsPage'
+import CircleDetailsPage from './pages/CircleDetailsPage'
+import InvitePage from './pages/InvitePage'
+import CreateCirclePage from './pages/CreateCirclePage'
+import ActivityPage from './pages/ActivityPage'
+import SettingsPage from './pages/SettingsPage'
+import GoalsPage from './pages/GoalsPage'
 
 function App() {
   return (
@@ -23,6 +29,44 @@ function App() {
         path="/dashboard/contributions"
         element={<ContributionsPage />}
       />
+
+
+      <Route
+        path="/dashboard/circles/:id"
+        element={<CircleDetailsPage />}
+      />
+
+
+      <Route
+        path="/dashboard/invite"
+        element={<InvitePage />}
+      />
+
+
+      <Route
+        path="/dashboard/circles/create"
+        element={<CreateCirclePage />}
+      />
+
+
+<Route
+  path="/dashboard/activity"
+  element={<ActivityPage />}
+/>
+
+
+<Route
+  path="/dashboard/settings"
+  element={<SettingsPage />}
+/>
+
+
+
+<Route
+  path="/dashboard/goals"
+  element={<GoalsPage />}
+/>
+
     </Routes>
   )
 }
