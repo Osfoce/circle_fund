@@ -1,75 +1,98 @@
-# React + TypeScript + Vite
+﻿<p align="center">
+  <img src="docs/images/circlefund-logo.png" width="100" alt="Circle Funding Logo" />
+</p>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<h1 align="center">Circle Funding</h1>
 
-Currently, two official plugins are available:
+<p align="center">
+  <strong>Fund together. Grow together.</strong>
+</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+<p align="center">
+  A community-powered funding platform for collaborative fundraising.
+</p>
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Overview
 
-## Expanding the ESLint configuration
+Circle Funding enables communities to create funding circles, invite members, contribute towards shared goals, and track funding progress.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Built with React, TypeScript, and Vite, with planned Stellar and Soroban integration.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Features
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Create funding circles
+- Invite community members
+- Track contributions
+- Monitor funding goals
+- View recent activity
+- Interactive dashboard
+- Responsive landing page
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Technology Stack
 
-```
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Motion
+- Lucide Icons
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Prerequisites
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Node.js
+- npm
+- Git
 
-```
+### Installation
+
+    git clone https://github.com/Osfoce/circle_fund.git
+    cd circle_fund/frontend
+    npm install
+    npm run dev
+
+## Project Structure
+
+    circle_fund/
+    ├── frontend/
+    │   ├── src/
+    │   │   ├── assets/
+    │   │   ├── components/
+    │   │   ├── layouts/
+    │   │   └── pages/
+    │   └── package.json
+    ├── docs/
+    │   └── images/
+    └── README.md
+
+## Stellar Integration
+
+Future development will integrate Stellar and Soroban for transparent, blockchain-powered community funding.
+
+## Roadmap
+
+- [x] Landing page
+- [x] Dashboard interface
+- [x] Funding circle interface
+- [x] Contribution interface
+- [ ] Wallet integration
+- [ ] Soroban smart contracts
+- [ ] On-chain contributions
+- [ ] Transaction verification
+
+## Project Status
+
+The frontend is currently in development using demonstration data.
+
+## Vision
+
+To make community fundraising more accessible, collaborative, and transparent.
+
+---
+
+<p align="center">
+  <strong>Fund together. Grow together.</strong>
+</p>
