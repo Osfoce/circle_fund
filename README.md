@@ -14,6 +14,13 @@
 
 ---
 
+
+## Landing Page Preview
+
+<p align="center">
+  <img src="docs/images/hero-section.png" width="100%" alt="Circle Funding Landing Page" />
+</p>
+
 ## Overview
 
 Circle Funding enables communities to create funding circles, invite members, contribute towards shared goals, and track funding progress.
@@ -96,3 +103,4 @@ To make community fundraising more accessible, collaborative, and transparent.
 <p align="center">
   <strong>Fund together. Grow together.</strong>
 </p>
+
