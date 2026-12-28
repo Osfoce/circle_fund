@@ -37,6 +37,12 @@ Built with React, TypeScript, and Vite, with planned Stellar and Soroban integra
 - Interactive dashboard
 - Responsive landing page
 
+## Funding Workflow
+
+<p align="center">
+  <img src="docs/images/circlefund-workflow.svg" width="650" alt="Circle Funding workflow" />
+</p>
+
 ## Technology Stack
 
 - React
@@ -103,4 +109,6 @@ To make community fundraising more accessible, collaborative, and transparent.
 <p align="center">
   <strong>Fund together. Grow together.</strong>
 </p>
+
+
 
