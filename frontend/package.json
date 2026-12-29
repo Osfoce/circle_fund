@@ -10,9 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@stellar/varial-sdk": "^7.0.0",
     "@tailwindcss/vite": "^4.3.5",
+    "framer-motion": "^12.23.24",
     "lucide-react": "^1.96.0",
-    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",

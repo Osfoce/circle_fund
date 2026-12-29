@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   Bell,
   Wallet,
@@ -6,10 +7,41 @@ import {
   ChevronDown,
   LayoutDashboard,
 } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { logoutWallet, type WalletSession } from '../../lib/api'
+import { clearWalletSession, connectFreighter, readWalletSession, restoreWalletSession } from '../../lib/wallet'
 
 function DashboardNavbar() {
   const reduceMotion = useReducedMotion()
+  const [session, setSession] = useState<WalletSession | null>(() => readWalletSession())
+  const [walletError, setWalletError] = useState('')
+  const [connecting, setConnecting] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    void restoreWalletSession().then((restored) => {
+      if (active) setSession(restored)
+    })
+    return () => { active = false }
+  }, [])
+
+  async function handleWalletClick() {
+    setWalletError('')
+    if (session) {
+      try { await logoutWallet(session.token) } catch { /* local logout still clears the expired or unreachable session */ }
+      clearWalletSession()
+      setSession(null)
+      return
+    }
+    setConnecting(true)
+    try {
+      setSession(await connectFreighter())
+    } catch (error) {
+      setWalletError(error instanceof Error ? error.message : 'Could not connect to Freighter.')
+    } finally {
+      setConnecting(false)
+    }
+  }
 
   return (
     <motion.header
@@ -68,6 +100,7 @@ function DashboardNavbar() {
           {/* Wallet */}
           <motion.button
             type="button"
+            onClick={() => void handleWalletClick()}
             whileHover={reduceMotion ? undefined : { y: -2 }}
             whileTap={reduceMotion ? undefined : { scale: 0.96 }}
             className="
@@ -80,7 +113,7 @@ function DashboardNavbar() {
           >
             <Wallet size={18} />
             <span className="hidden sm:inline">
-              Connect Wallet
+              {connecting ? 'Connecting…' : session ? `${session.wallet.publicKey.slice(0, 5)}…${session.wallet.publicKey.slice(-5)} · Disconnect` : 'Connect Wallet'}
             </span>
           </motion.button>
 
@@ -134,6 +167,7 @@ function DashboardNavbar() {
             />
           </div>
         </div>
+        {walletError && <p role="alert" className="w-full text-right text-xs text-red-600">{walletError}</p>}
       </div>
     </motion.header>
   )

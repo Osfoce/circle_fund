@@ -205,9 +205,9 @@ Access guidance explaining the platform and its main features.
 
 ## Technical Architecture
 
-Circle Funding is designed as a modular application with a React frontend and a planned Stellar-powered transaction layer.
+Circle Funding has a React frontend, a TypeScript/Fastify backend foundation, a PostgreSQL schema, and a deployed Soroban contract. Contract transaction flows and UI data integration are being implemented in milestones.
 
-The current implementation focuses on the frontend experience. The wallet, backend, and smart contract layers shown below represent the intended integration architecture.
+The API currently supports signed-wallet sessions and health checks. Contract reads/writes, event indexing, and the corresponding frontend screens are the next integration milestones.
 
 ```mermaid
 flowchart TB
@@ -220,13 +220,13 @@ flowchart TB
         UI --> CT["Contributions and Activity"]
     end
 
-    subgraph Integration["Integration Layer — Planned"]
-        API["Application Services"]
-        WALLET["Stellar Wallet Connection"]
-        DATA["Persistent Application Data"]
+    subgraph Integration["Integration Layer — Foundation"]
+        API["TypeScript / Fastify API"]
+        WALLET["Wallet Session API"]
+        DATA["PostgreSQL + Prisma"]
     end
 
-    subgraph Blockchain["Stellar Network — Planned"]
+    subgraph Blockchain["Stellar Network — Contract Deployed"]
         TX["Stellar Transactions"]
         SC["Soroban Smart Contracts"]
         LEDGER["Verifiable On-chain Records"]
@@ -258,11 +258,11 @@ flowchart TB
 | React frontend | User interface and platform navigation | Implemented |
 | Dashboard | Funding overview and activity presentation | Implemented |
 | Circle management | Circle creation and management interfaces | Implemented |
-| Application services | Business logic and data integration | Planned |
-| Persistent storage | Store application and community data | Planned |
-| Stellar wallet | Connect users to the Stellar network | Planned |
-| Soroban contracts | Enforce funding circle rules | Planned |
-| Stellar ledger | Record verifiable funding transactions | Planned |
+| Application services | TypeScript API, health routes, signed-wallet sessions | Foundation implemented |
+| Persistent storage | PostgreSQL schema and initial migration | Foundation implemented |
+| Stellar wallet | Wallet challenge/signature API; browser wallet adapter pending | In progress |
+| Soroban contracts | CircleFund contract deployed to Testnet; instance initialization and backend client pending | Contract deployed |
+| Stellar ledger | Authoritative funding transactions and indexed activity | Integration pending |
 
 ---
 
@@ -426,6 +426,22 @@ npm run dev
 ```
 
 Open the local URL displayed in your terminal.
+
+### Run the Backend and Database
+
+From the repository root:
+
+```bash
+cp backend/.env.example backend/.env
+docker compose up -d postgres
+cd backend
+npm install
+npm run db:generate
+npm run db:deploy
+npm run dev
+```
+
+The API listens on `http://localhost:3001`; OpenAPI docs are at `/docs`. Set `VITE_API_BASE_URL=http://localhost:3001` in the frontend environment to use the API client. See [backend setup and current routes](backend/README.md).
 
 ### Build the Frontend
 

@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Network {
+  TESTNET
+}
+
+enum TransactionStatus {
+  PREPARED
+  SUBMITTED
+  CONFIRMED
+  FAILED
+}
+
+model User {
+  id                     String                   @id @default(uuid()) @db.Uuid
+  displayName            String?
+  email                  String?                  @unique
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  wallets                Wallet[]
+  notificationPreference NotificationPreference?
+}
+
+model Wallet {
+  id         String          @id @default(uuid()) @db.Uuid
+  userId     String?         @db.Uuid
+  network    Network         @default(TESTNET)
+  publicKey  String
+  verifiedAt DateTime?
+  createdAt  DateTime        @default(now())
+  user       User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  challenges WalletChallenge[]
+  sessions   WalletSession[]
+
+  @@unique([network, publicKey])
+  @@index([userId])
+}
+
+model WalletChallenge {
+  id        String    @id @default(uuid()) @db.Uuid
+  walletId  String    @db.Uuid
+  nonceHash String    @unique
+  message   String
+  expiresAt DateTime
+  consumedAt DateTime?
+  createdAt DateTime  @default(now())
+  wallet    Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, expiresAt])
+}
+
+model WalletSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  walletId  String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  wallet    Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, expiresAt])
+}
+
+model Circle {
+  id               String          @id @default(uuid()) @db.Uuid
+  name             String
+  purpose          String
+  category         String?
+  network          Network         @default(TESTNET)
+  contractId       String?         @unique
+  wasmHash         String
+  organizerWallet  String
+  assetAddress     String
+  contributionAmountBaseUnits Decimal @db.Decimal(39, 0)
+  startAt          DateTime
+  endAt            DateTime
+  maxMembers       Int
+  statusProjection String          @default("SetupPending")
+  consentVersion   Int
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  members          CircleMember[]
+  invites          Invite[]
+  transactions     ChainTransaction[]
+  events           ChainEvent[]
+  indexerCursor    IndexerCursor?
+
+  @@index([organizerWallet])
+  @@index([network, statusProjection])
+}
+
+model CircleMember {
+  id            String    @id @default(uuid()) @db.Uuid
+  circleId      String    @db.Uuid
+  walletPublicKey String
+  inviteId      String?   @db.Uuid
+  joinedAt      DateTime?
+  roleLabel     String?
+  createdAt     DateTime  @default(now())
+  circle        Circle    @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  invite        Invite?   @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+
+  @@unique([circleId, walletPublicKey])
+  @@index([walletPublicKey])
+}
+
+model Invite {
+  id               String         @id @default(uuid()) @db.Uuid
+  circleId         String         @db.Uuid
+  tokenHash        String         @unique
+  createdByWallet  String
+  expiresAt        DateTime
+  acceptedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime       @default(now())
+  circle           Circle         @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  members          CircleMember[]
+
+  @@index([circleId, expiresAt])
+}
+
+model ChainTransaction {
+  id             String            @id @default(uuid()) @db.Uuid
+  network        Network           @default(TESTNET)
+  circleId       String?           @db.Uuid
+  wallet         String
+  operation      String
+  idempotencyKey String
+  txHash         String?
+  preparedHash   String?
+  status         TransactionStatus @default(PREPARED)
+  contractMethod String
+  createdAt      DateTime          @default(now())
+  confirmedAt    DateTime?
+  errorCode      String?
+  circle         Circle?           @relation(fields: [circleId], references: [id], onDelete: SetNull)
+
+  @@unique([network, wallet, idempotencyKey])
+  @@unique([network, txHash])
+  @@index([circleId, createdAt])
+  @@index([status, createdAt])
+}
+
+model ChainEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  network    Network  @default(TESTNET)
+  circleId   String   @db.Uuid
+  contractId String
+  ledger     BigInt
+  txHash     String
+  eventIndex Int
+  type       String
+  payload    Json
+  createdAt  DateTime @default(now())
+  circle     Circle   @relation(fields: [circleId], references: [id], onDelete: Cascade)
+
+  @@unique([network, txHash, eventIndex])
+  @@index([circleId, ledger, eventIndex])
+}
+
+model IndexerCursor {
+  id              String   @id @default(uuid()) @db.Uuid
+  circleId        String   @unique @db.Uuid
+  lastLedger      BigInt   @default(0)
+  lastPagingToken String?
+  updatedAt       DateTime @updatedAt
+  circle          Circle   @relation(fields: [circleId], references: [id], onDelete: Cascade)
+}
+
+model NotificationPreference {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @db.Uuid
+  contributionAlerts Boolean  @default(true)
+  proposalAlerts     Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+

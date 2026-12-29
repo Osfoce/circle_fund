@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { UserRound, Users } from 'lucide-react'
 
 const FUNDING_GOAL = 10000

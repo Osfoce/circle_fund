@@ -1,5 +1,5 @@
 
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, ArrowUp } from 'lucide-react'
 import circlefundlogo from '../../assets/circle.png'
 

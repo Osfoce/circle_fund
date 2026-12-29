@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
   PlayCircle,

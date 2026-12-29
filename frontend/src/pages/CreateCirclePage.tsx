@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   PlusCircle,
   Users,
-  Target,
   Layers,
   FileText,
   CircleDollarSign,
@@ -13,6 +12,8 @@ import {
 } from 'lucide-react'
 
 import DashboardLayout from '../layouts/DashboardLayout'
+import { createCircleDraft } from '../lib/api'
+import { readWalletSession } from '../lib/wallet'
 
 const categories = [
   'Business',
@@ -31,47 +32,50 @@ function CreateCirclePage() {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState('')
-  const [goal, setGoal] = useState('')
+  const [contribution, setContribution] = useState('')
+  const [startAt, setStartAt] = useState('')
+  const [endAt, setEndAt] = useState('')
+  const [maxMembers, setMaxMembers] = useState('10')
+  const [acceptedConsent, setAcceptedConsent] = useState(false)
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-
-    if (!name.trim() || !description.trim() || !category || !goal) {
-      setError('Please complete all fields.')
+    setError('')
+    const session = readWalletSession()
+    if (!session) {
+      setError('Connect a Stellar Testnet wallet from the dashboard header before creating a circle.')
       return
     }
-
-    if (!Number.isFinite(Number(goal)) || Number(goal) <= 0) {
-      setError('Enter a valid funding goal.')
+    if (!acceptedConsent) {
+      setError('Accept the current CircleFund consent before creating this circle.')
       return
     }
-
-    const newCircle = {
-      id: Date.now(),
-      name: name.trim(),
-      description: description.trim(),
-      category,
-      goal: Number(goal),
-      raised: 0,
-      members: 1,
-      status: 'Active',
-      createdAt: new Date().toISOString(),
+    const amount = /^\d+(?:\.\d{1,7})?$/.exec(contribution.trim())
+    if (!amount || Number(contribution) <= 0) {
+      setError('Enter a positive USDC contribution amount with no more than 7 decimal places.')
+      return
     }
-
+    const [whole, fraction = ''] = contribution.trim().split('.')
+    const contributionAmountBaseUnits = `${whole}${fraction.padEnd(7, '0')}`.replace(/^0+(?=\d)/, '')
+    setSaving(true)
     try {
-      const savedCircles = JSON.parse(
-        localStorage.getItem('circlefund-circles') || '[]',
-      )
-
-      localStorage.setItem(
-        'circlefund-circles',
-        JSON.stringify([...savedCircles, newCircle]),
-      )
-
-      navigate(`/dashboard/circles/${newCircle.id}`)
-    } catch {
-      setError('Unable to save your circle. Please try again.')
+      const created = await createCircleDraft({
+        name: name.trim(),
+        purpose: description.trim(),
+        category,
+        contributionAmountBaseUnits,
+        startAt: new Date(startAt).toISOString(),
+        endAt: new Date(endAt).toISOString(),
+        maxMembers: Number(maxMembers),
+        consentVersion: 1,
+      }, session.token)
+      navigate(`/dashboard/circles/${created.circle.id}`)
+    } catch (createError) {
+      setError(createError instanceof Error ? createError.message : 'Unable to create the circle draft.')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -107,8 +111,7 @@ function CreateCirclePage() {
             </h1>
 
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-blue-100 md:text-base">
-              Create a funding circle, invite your community,
-              and work together toward a shared goal.
+              Set up a Testnet savings circle with a fixed contribution schedule and member limit.
             </p>
 
           </div>
@@ -204,14 +207,14 @@ function CreateCirclePage() {
               </select>
             </div>
 
-            {/* Funding goal */}
+            {/* Contribution amount */}
             <div>
               <label
-                htmlFor="circle-goal"
+                htmlFor="circle-contribution"
                 className="mb-2 flex items-center gap-2 text-sm font-semibold text-blue-900"
               >
-                <Target size={18} className="text-blue-600" />
-                Funding Goal
+                <CircleDollarSign size={18} className="text-blue-600" />
+                Monthly Contribution (USDC)
               </label>
 
               <div className="relative">
@@ -222,13 +225,13 @@ function CreateCirclePage() {
                 />
 
                 <input
-                  id="circle-goal"
+                  id="circle-contribution"
                   type="number"
-                  min="1"
-                  step="0.01"
-                  value={goal}
-                  onChange={(event) => setGoal(event.target.value)}
-                  placeholder="10000"
+                  min="0.0000001"
+                  step="0.0000001"
+                  value={contribution}
+                  onChange={(event) => setContribution(event.target.value)}
+                  placeholder="100.00"
                   required
                   className="w-full rounded-xl border border-blue-200 bg-blue-50/40 py-3 pl-12 pr-4 text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                 />
@@ -236,11 +239,30 @@ function CreateCirclePage() {
               </div>
 
               <p className="mt-2 text-xs text-slate-500">
-                Enter your target amount in USD.
+                Fixed amount each member contributes per UTC calendar month.
               </p>
             </div>
 
           </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            <div>
+              <label htmlFor="circle-start" className="mb-2 block text-sm font-semibold text-blue-900">Start date and time (local)</label>
+              <input id="circle-start" type="datetime-local" value={startAt} onChange={(event) => setStartAt(event.target.value)} required className="w-full rounded-xl border border-blue-200 bg-blue-50/40 px-4 py-3 text-slate-800" />
+            </div>
+            <div>
+              <label htmlFor="circle-end" className="mb-2 block text-sm font-semibold text-blue-900">End date and time (local)</label>
+              <input id="circle-end" type="datetime-local" value={endAt} onChange={(event) => setEndAt(event.target.value)} required className="w-full rounded-xl border border-blue-200 bg-blue-50/40 px-4 py-3 text-slate-800" />
+            </div>
+            <div>
+              <label htmlFor="circle-members" className="mb-2 block text-sm font-semibold text-blue-900">Maximum members</label>
+              <input id="circle-members" type="number" min="3" max="20" value={maxMembers} onChange={(event) => setMaxMembers(event.target.value)} required className="w-full rounded-xl border border-blue-200 bg-blue-50/40 px-4 py-3 text-slate-800" />
+            </div>
+          </div>
+          <label className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-sm text-blue-900">
+            <input type="checkbox" checked={acceptedConsent} onChange={(event) => setAcceptedConsent(event.target.checked)} className="mt-1" />
+            <span>I accept CircleFund consent version 1. Members must accept the same version when joining.</span>
+          </label>
 
           {/* Error message */}
           {error && (
@@ -264,10 +286,11 @@ function CreateCirclePage() {
 
             <button
               type="submit"
+              disabled={saving}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700"
             >
               <PlusCircle size={20} />
-              Create Circle
+              {saving ? 'Saving setup…' : 'Create Setup Draft'}
             </button>
 
           </div>
@@ -290,9 +313,7 @@ function CreateCirclePage() {
               </h3>
 
               <p className="mt-1 text-sm leading-relaxed text-blue-800">
-                After creating your circle, you can view its
-                funding progress, invite members, and prepare
-                to receive contributions.
+                This saves a setup draft. The organizer must deploy and initialize a matching contract instance on Testnet before members can join or contribute.
               </p>
             </div>
 

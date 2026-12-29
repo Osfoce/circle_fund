@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Wallet, Menu, X, BookOpen } from 'lucide-react'
 import circlefundlogo from '../../assets/circle.png'
 
