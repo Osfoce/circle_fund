@@ -2,7 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { config } from "../config.js";
 import { prisma } from "../db.js";
-import { readCircleOverview } from "../stellar/read-client.js";
+import { queryCircleContract, readCircleOverview, toJsonSafe } from "../stellar/read-client.js";
+import { isCircleFundReadMethod } from "../stellar/contract-spec.js";
 import { findSession } from "./auth.js";
 
 const MAX_I128 = 170141183460469231731687303715884105727n;
@@ -183,6 +184,102 @@ export async function registerCircleRoutes(
                 "This contract instance is already associated with another circle.",
             },
           });
+      }
+    },
+  );
+
+  app.post(
+    "/v1/circles/:id/contract/read/:method",
+    {
+      schema: {
+        tags: ["Circles"],
+        summary: "Call one allowlisted read-only method on this circle's Soroban instance",
+        params: {
+          type: "object",
+          required: ["id", "method"],
+          properties: {
+            id: { type: "string", format: "uuid" },
+            method: { type: "string" },
+          },
+        },
+        body: {
+          type: "object",
+          properties: { args: { type: "object", additionalProperties: true } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const session = await findSession(request);
+      if (!session) {
+        return reply.code(401).send({
+          error: {
+            code: "UNAUTHENTICATED",
+            message: "A valid wallet session is required.",
+          },
+        });
+      }
+      const params = z
+        .object({
+          id: z.string().uuid(),
+          method: z.string().min(1).max(80),
+        })
+        .safeParse(request.params);
+      const body = z
+        .object({ args: z.record(z.string(), z.unknown()).optional() })
+        .safeParse(request.body ?? {});
+      if (
+        !params.success ||
+        !body.success ||
+        !isCircleFundReadMethod(params.data.method)
+      ) {
+        return reply.code(400).send({
+          error: {
+            code: "INVALID_READ_REQUEST",
+            message: "Circle ID, read method, or arguments are invalid.",
+          },
+        });
+      }
+      const circle = await prisma.circle.findFirst({
+        where: {
+          id: params.data.id,
+          OR: [
+            { organizerWallet: session.wallet.publicKey },
+            { members: { some: { walletPublicKey: session.wallet.publicKey } } },
+          ],
+        },
+        select: { contractId: true },
+      });
+      if (!circle) {
+        return reply.code(404).send({
+          error: { code: "CIRCLE_NOT_FOUND", message: "Circle not found." },
+        });
+      }
+      if (!circle.contractId) {
+        return reply.code(409).send({
+          error: {
+            code: "CIRCLE_NOT_DEPLOYED",
+            message: "This circle does not have an associated contract instance.",
+          },
+        });
+      }
+      try {
+        const value = await queryCircleContract(
+          circle.contractId,
+          params.data.method,
+          body.data.args ?? null,
+        );
+        return { method: params.data.method, value: toJsonSafe(value) };
+      } catch (error) {
+        request.log.warn(
+          { err: error, circleId: params.data.id, method: params.data.method },
+          "Soroban read method failed",
+        );
+        return reply.code(502).send({
+          error: {
+            code: "CONTRACT_READ_FAILED",
+            message: "Soroban could not return this contract value.",
+          },
+        });
       }
     },
   );

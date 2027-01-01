@@ -18,7 +18,7 @@ npm run dev
 
 The API listens on `http://localhost:3001`. Liveness is at `/health/live`, dependency readiness is at `/health/ready`, and the OpenAPI UI is at `/docs`.
 
-In this workspace, the checked-in SQL migrations have already been applied directly to the local Compose database. npm registry requests are currently timing out, so Prisma CLI migration tracking has not been initialized. Once npm installation works, mark all three migrations as applied before running later deploys:
+In this workspace, the checked-in SQL migrations have already been applied directly to the local Compose database, but Prisma's migration history has not yet been reconciled. Before running later deploys, mark the existing migrations as applied:
 
 ```sh
 npx prisma migrate resolve --applied 20261228220000_init

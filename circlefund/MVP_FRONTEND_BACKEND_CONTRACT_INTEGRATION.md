@@ -205,7 +205,7 @@ Add the following to the existing route structure (reuse pages where possible):
 - The frontend create-circle form, dashboard circle list, and circle details page use backend data. The detail page can verify and associate an initialized matching contract instance, then wallet-sign `join` and organizer `start_circle` transactions and poll their status.
 - The frontend API client has typed prepare, submit, status, read, create, and contract-association helpers. Wallet session restore checks both server session and current wallet/network.
 - Wallet authentication uses SEP-53 verification in the backend; this matches the browser wallet's signed-message interface.
-- PostgreSQL is running locally and all three checked-in SQL migrations have been applied. Direct TypeScript checks now pass for the frontend and backend sources. Prisma Client generation is blocked because the Prisma binary host could not be resolved; the frontend's Vite/Rolldown native binding also exits with SIGBUS during bundling in this workspace.
+- All three checked-in SQL migrations have been applied to the local database, but Prisma's migration history still needs to be reconciled. Prisma Client generation and the backend TypeScript build now pass. Frontend TypeScript checking passes; Vite's Rolldown native binding still exits with SIGBUS during bundling in this workspace.
 - Organizer/operator deployment and initialization, event indexing, invitation endpoints, contribution/governance/claims UI, and the remaining static dashboard pages are still future work. Compilation/runtime verification remains pending.
 
 ### Milestone 1 — Backend foundation
